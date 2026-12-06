@@ -68,3 +68,15 @@ VERSION 4 - MOVIMIENTO LIBRE
   posicion inicial de la nave. Tocar un marciano con la nave sigue
   destruyendola (salvo escudo).
 - Limites verticales en index.html: SHIP_YMIN y SHIP_YMAX.
+
+----------------------------------------------------------------
+VERSION 5 - PREGUNTAS DE CAPITALES Y AUTONOMIAS
+----------------------------------------------------------------
+- Al morir, 3 preguntas. En el menu eliges de que tipo (se guarda):
+  Calculo, Capitales del mundo, Autonomias de Espana. Con las tres
+  activas sale una de cada tipo (en orden aleatorio).
+- Capitales y autonomias son de elegir entre 4 opciones (toca o teclas 1-4).
+  Capitales: 4 niveles de dificultad (suben con cada continuacion).
+  Autonomias: capital de una autonomia, de que autonomia es una capital
+  y en que autonomia esta una ciudad.
+- Datos en index.html: CAPS (paises|capital), AUTO y CIUDADES.
