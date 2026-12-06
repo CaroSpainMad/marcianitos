@@ -168,3 +168,27 @@ VERSION 9 - MAS PANTALLAS, MUNDOS Y ESTADISTICAS POR DIFICULTAD
 
 Donde ajustar (index.html): SHAPES (formaciones), WORLDS y scnLayer /
 drawScenery (mundos), DIFFS y openStats (estadisticas).
+
+----------------------------------------------------------------
+VERSION 10 - ROBUSTEZ, TUTORIAL Y MENUS MAS CLAROS
+----------------------------------------------------------------
+- Datos guardados validados al cargar (ajustes, records, nombres,
+  perfiles, estadisticas): lo que este roto o fuera de rango se
+  ignora o se limpia en vez de bloquear el juego. Antes una entrada
+  de estadisticas corrupta impedia empezar a jugar.
+- Nombres de hasta 12 letras sin desbordar la pantalla de fin
+  (tabla con columnas fijas; titulo mas pequeno si es largo).
+- Si el navegador bloquea el almacenamiento (modo privado), el
+  tutorial sale una sola vez por sesion, no en cada partida.
+- Tutorial de la primera partida: 3 tarjetas (mover/disparo,
+  corazones y 3 preguntas, objetos). Con 2 jugadores se anade la de
+  turnos. "Flechas o WASD" solo en dispositivos sin pantalla tactil.
+  Combo, jefes, mundos y el resto de objetos quedan en Ayuda.
+- Avisos de logros/misiones abajo, fuera de la zona de marcianitos.
+- Menu mas tranquilo: solo JUGAR es boton relleno; los secundarios
+  son de contorno y sin emojis; titulo con menos brillo.
+- Ajustes: las opciones activas llevan marca y aria-pressed; nuevo
+  chip "Efectos" sincronizado con el boton de sonido; "Borrar
+  estadisticas y records" con confirmacion en dos pulsaciones.
+- Para ver la version nueva hay que abrir la app dos veces
+  (service worker marcianitos-v11).
