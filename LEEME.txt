@@ -133,3 +133,15 @@ Donde ajustar (index.html):
   ACH / MIS_POOL  logros y misiones
 Cambia el numero de CACHE en sw.js (ahora marcianitos-v8) cada vez que
 publiques una version nueva.
+
+----------------------------------------------------------------
+VERSION 8 - PULIDO DE DISENO Y ACCESIBILIDAD
+----------------------------------------------------------------
+- Zonas tactiles de 40-44 px (pausa/sonido, chips de Ajustes, colores,
+  avatares, botones secundarios) y textos minimos de ~13 px.
+- Foco visible con teclado (anillo en botones e input de nombre).
+- Respeta "reducir movimiento" del sistema: sin sacudida y con flash suave.
+- Logros bloqueados con contraste legible; estadisticas con etiquetas en
+  vez de iconos sueltos; iconos de pausa/sonido en SVG (igual en todos
+  los dispositivos); canvas etiquetado para lectores de pantalla.
+- Colores principales como variables CSS en :root (--green, --dim, ...).
