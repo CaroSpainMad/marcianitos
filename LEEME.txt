@@ -1,0 +1,25 @@
+MARCIANITOS - PWA instalable
+
+CONTENIDO
+  index.html      el juego completo
+  manifest.json   datos de la app instalable
+  sw.js           funcionamiento sin conexion
+  icons/          iconos de la app
+
+PUBLICAR EN GITHUB PAGES (repositorio "marcianitos")
+  1. Sube TODOS estos archivos a la raiz del repositorio (rama main), conservando la carpeta icons.
+  2. Settings > Pages > Source: Deploy from a branch > main > carpeta / (root) > Save.
+  3. Espera 1-2 minutos. URL: https://carospainmad.github.io/marcianitos/
+
+INSTALAR
+  Android (Chrome): menu de tres puntos > "Instalar aplicacion" (o boton "INSTALAR APP" del menu del juego).
+  iPhone (Safari): boton Compartir > "Anadir a pantalla de inicio".
+  PC (Chrome/Edge): icono de instalar en la barra de direcciones.
+
+AJUSTES (al principio del script de index.html, bloque CONFIG)
+  FALLO_TERMINA: true = fallar un calculo es Game Over; false = se cambia la pregunta y se sigue intentando.
+  PREGUNTAS: numero de calculos tras cada muerte (por defecto 3).
+  INVULNERABLE: segundos de escudo al revivir.
+
+ACTUALIZAR LA APP YA INSTALADA
+  Tras cambiar archivos, sube el numero de version en sw.js (const CACHE = 'marcianitos-v2').
