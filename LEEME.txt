@@ -16,10 +16,25 @@ INSTALAR
   iPhone (Safari): boton Compartir > "Anadir a pantalla de inicio".
   PC (Chrome/Edge): icono de instalar en la barra de direcciones.
 
+FORMACIONES (cambian cada 5 niveles y crecen dentro de cada bloque)
+  Niveles  1-5   RECTANGULO  12 marcianos por fila: 2 filas en el nivel 1, +1 fila por nivel
+  Niveles  6-10  ROMBO       pequeno y cada nivel mas grande; "respira"
+  Niveles 11-15  FLECHA      hacia abajo, con ondulacion
+  Niveles 16-20  ANILLO      giratorio; desde el nivel 18 con un jefe en el centro
+  Niveles 21-25  CORAZON     hueco, late como un corazon
+  Niveles 26-30  CRUZ        giratoria, como un molino
+  Despues vuelve a empezar con mas filas. Cada bloque cambia el color del fondo.
+  Los marcianos con aro dorado/rojo aguantan 2 o 3 impactos.
+
+LASER TRIPLE
+  Dura 5 segundos (barra abajo a la izquierda). Al final parpadea en rojo y suena un aviso;
+  al agotarse hay onda expansiva, chispas, destello y el texto TRIPLE AGOTADO.
+
 AJUSTES (al principio del script de index.html, bloque CONFIG)
   FALLO_TERMINA: true = fallar un calculo es Game Over; false = se cambia la pregunta y se sigue intentando.
   PREGUNTAS: numero de calculos tras cada muerte (por defecto 3).
   INVULNERABLE: segundos de escudo al revivir.
+  TRIPLE_SEG: duracion del laser triple en segundos (por defecto 5).
 
 ACTUALIZAR LA APP YA INSTALADA
-  Tras cambiar archivos, sube el numero de version en sw.js (const CACHE = 'marcianitos-v2').
+  Tras cambiar archivos, sube el numero de version en sw.js (const CACHE = 'marcianitos-v3').

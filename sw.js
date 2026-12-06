@@ -1,6 +1,6 @@
 // Service worker de Marcianitos: funciona sin conexión (cache primero + actualización en segundo plano).
 // Al publicar cambios, sube el número de versión para forzar la actualización.
-const CACHE = 'marcianitos-v1';
+const CACHE = 'marcianitos-v3';
 const FILES = [
   './',
   './index.html',
