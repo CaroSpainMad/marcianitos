@@ -145,3 +145,26 @@ VERSION 8 - PULIDO DE DISENO Y ACCESIBILIDAD
   vez de iconos sueltos; iconos de pausa/sonido en SVG (igual en todos
   los dispositivos); canvas etiquetado para lectores de pantalla.
 - Colores principales como variables CSS en :root (--green, --dim, ...).
+
+----------------------------------------------------------------
+VERSION 9 - MAS PANTALLAS, MUNDOS Y ESTADISTICAS POR DIFICULTAD
+----------------------------------------------------------------
+- 12 formaciones (antes 6): 60 pantallas distintas antes de repetir.
+  Niveles 1-30 igual que antes. Nuevas: 31-35 ESPIRAL, 36-40 ASPA,
+  41-45 ONDAS, 46-50 DOS BLOQUES, 51-55 ESTRELLA, 56-60 INVASORES
+  (cinco figuras de pixeles). Cada 5o nivel sigue siendo un jefe.
+- 7 MUNDOS con fondo propio, uno por cada bloque de 5 niveles:
+  planeta anillado, cinturon de asteroides, nebulosa, estacion espacial,
+  sol gigante, luna de crateres y agujero negro. Se combinan con las 6
+  paletas de color y el nombre sale al entrar ("MUNDO 3: LA NEBULOSA").
+- ESTADISTICAS por dificultad: pestanas Facil / Normal / Dificil, cada
+  una con su ranking. Tarjeta por jugador: mejor puntuacion, partidas,
+  nivel maximo, victorias, marcianitos, precision, tiempo, preguntas
+  acertadas y porcentaje por tipo de pregunta.
+- RECORD por dificultad (menu y fin de partida).
+- Datos antiguos: las partidas y el record de antes pasan a "Normal".
+  Las estadisticas de aciertos por pregunta (que ajustan la dificultad
+  de las preguntas) siguen siendo por nombre, no por dificultad.
+
+Donde ajustar (index.html): SHAPES (formaciones), WORLDS y scnLayer /
+drawScenery (mundos), DIFFS y openStats (estadisticas).

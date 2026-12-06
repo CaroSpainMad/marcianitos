@@ -94,7 +94,7 @@ table.st th{font-weight:900;font-size:1.05em}
 .stcard{width:100%;max-width:21em;text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:.8em;padding:.5em .8em}
 .stcard b{font-size:1.05em}
 .stcard div{font-size:.78em;color:var(--soft);margin-top:.15em}
-#statsList{display:flex;flex-direction:column;gap:.45em;width:100%;align-items:center;max-height:23em;overflow-y:auto}
+#statsList{display:flex;flex-direction:column;gap:.45em;width:100%;align-items:center;max-height:21em;overflow-y:auto}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:.55em;width:100%;max-width:17em}
 .mgrid .btn{font-size:.78em;padding:.6em .4em;letter-spacing:.02em}
 .stk{max-height:100%}
@@ -145,6 +145,11 @@ table.st,.stcard{font-variant-numeric:tabular-nums}
 .kvs i{font-style:normal;color:var(--soft)}
 .kvs b{color:var(--ink);font-size:1em}
 @media (prefers-reduced-motion:reduce){.qans.bad,.opt.bad{animation:none}}
+.sthead{display:flex;justify-content:space-between;align-items:baseline;gap:.6em}
+.sthead b{font-size:1.05em;overflow-wrap:anywhere}
+.stbest{font-size:1.5em;font-weight:900;color:var(--gold);white-space:nowrap}
+.stbest i{font-size:.65em;font-style:normal;font-weight:700;color:var(--soft)}
+#statsTabs{margin:.1em 0 .3em}
 </style>
 </head>
 <body>
@@ -243,6 +248,7 @@ table.st,.stcard{font-variant-numeric:tabular-nums}
 
   <div id="stats" class="screen top">
     <h2 style="color:#ffd166;text-shadow:0 0 .6em rgba(255,200,80,.5)">ESTADÍSTICAS</h2>
+    <div class="cats" id="statsTabs"></div>
     <div id="statsList"></div>
     <button class="btn sec" id="btnStatsBack">VOLVER</button>
   </div>
@@ -410,7 +416,16 @@ const G = {
   shape: 'RECTÁNGULO', pal: 0,
   banner: { text: '', sub: '', t: 0 }, dyingT: 0, shake: 0, failQ: ''
 };
-try { G.record = parseInt(localStorage.getItem('marcianitos_record') || '0', 10) || 0; } catch (e) {}
+const RECS = { easy: 0, normal: 0, hard: 0 };
+try {
+  const r2 = localStorage.getItem('marcianitos_rec2');
+  if (r2) Object.assign(RECS, JSON.parse(r2));
+  else { RECS.normal = parseInt(localStorage.getItem('marcianitos_record') || '0', 10) || 0; }   /* récord antiguo → Normal */
+} catch (e) {}
+function syncRecord() { G.record = RECS[OPT.diff] || 0; }
+function saveRecs() { try { localStorage.setItem('marcianitos_rec2', JSON.stringify(RECS)); } catch (e) {} }
+syncRecord();
+const menuRecText = () => G.record ? '🏆 Récord ' + ({ easy: 'Fácil', normal: 'Normal', hard: 'Difícil' }[OPT.diff]) + ': ' + G.record : '';
 
 /* fondo de estrellas */
 const stars = [];
@@ -459,6 +474,49 @@ const SHAPES = [
       const n = s + 3, a = [];
       for (let y = -n; y <= n; y++) for (let x = -n; x <= n; x++) if (Math.abs(x) <= 1 || Math.abs(y) <= 1) a.push({ gx: x, gy: y + n });
       return { cells: a, cy: n };
+  } },
+  { name: 'ESPIRAL', motion: 'rotate', gen: s => {            // niveles 31-35: espiral de tres brazos que gira
+      const arms = 3, n = 6 + 2 * s, a = [{ gx: 0, gy: 0 }];
+      for (let m = 0; m < arms; m++) { let th = 0, r = 1.5; for (let i = 0; i < n; i++) { const ang = th + m * 2 * Math.PI / arms; a.push({ gx: r * Math.cos(ang), gy: r * Math.sin(ang) }); th += 1.15 / Math.sqrt(r * r + .64); r = 1.5 + .8 * th; } }
+      let R = 0; a.forEach(c => { R = Math.max(R, Math.hypot(c.gx, c.gy)); }); R = Math.ceil(R);
+      a.forEach(c => { c.gy += R; });
+      return { cells: a, cy: R };
+  } },
+  { name: 'ASPA', motion: 'pulse', gen: s => {                // niveles 36-40: una X que respira
+      const n = s + 3, set = new Map();
+      for (let k = -n; k <= n; k++) for (const [x, y] of [[k, k], [k, -k]].concat(s >= 2 ? [[k + 1, k], [k + 1, -k]] : [])) set.set(x + ',' + (y + n), { gx: x, gy: y + n });
+      return { cells: Array.from(set.values()) };
+  } },
+  { name: 'ONDAS', motion: 'wave', gen: s => {                // niveles 41-45: de tres a cinco olas de marcianitos
+      const rows = 3 + (s >= 2 ? 1 : 0) + (s >= 4 ? 1 : 0), a = [];
+      for (let r = 0; r < rows; r++) for (let k = 0; k < 12; k++) a.push({ gx: k - 5.5, gy: r * 1.35 + .9 * Math.sin(k * .75 + r * 1.3) + 1 });
+      return { cells: a };
+  } },
+  { name: 'DOS BLOQUES', motion: 'none', gen: s => {          // niveles 46-50: dos columnas con un pasillo en medio
+      const rows = Math.min(8, 4 + s), a = [];
+      for (let r = 0; r < rows; r++) for (let j = 0; j < 4; j++) { a.push({ gx: -5.5 + j, gy: r }); a.push({ gx: 2.5 + j, gy: r }); }
+      return { cells: a };
+  } },
+  { name: 'ESTRELLA', motion: 'pulse', gen: s => {            // niveles 51-55: pentagrama
+      const R = 3.2 + .7 * s, v = [], a = [];
+      for (let i = 0; i < 5; i++) { const an = -Math.PI / 2 + i * 2 * Math.PI / 5; v.push([R * Math.cos(an), R * Math.sin(an)]); }
+      for (let i = 0; i < 5; i++) {
+        const p = v[i], q = v[(i + 2) % 5], m = Math.max(2, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / 1.2));
+        for (let k = 0; k < m; k++) { const x = p[0] + (q[0] - p[0]) * k / m, y = p[1] + (q[1] - p[1]) * k / m; if (!a.some(c => Math.hypot(c.gx - x, c.gy - R - y) < .8)) a.push({ gx: x, gy: y + R }); }
+      }
+      return { cells: a };
+  } },
+  { name: 'INVASORES', motion: 'pulse', gen: s => {            // niveles 56-60: cinco figuras de píxeles
+      const BM = [
+        ['..#.....#..', '...#...#...', '..#######..', '.##.###.##.', '###########', '#.#######.#', '#.#.....#.#', '...##.##...'],
+        ['...##...', '..####..', '.######.', '##.##.##', '########', '..#..#..', '.#.##.#.', '#.#..#.#'],
+        ['....####....', '.##########.', '############', '###..##..###', '############', '...##..##...', '..##.##.##..', '##........##'],
+        ['.#######.', '#########', '##..#..##', '##..#..##', '#########', '.#######.', '..#.#.#..', '..#####..'],
+        ['...#####...', '.#########.', '###########', '##.##.##.##', '###########', '..##...##..', '.#.......#.']
+      ];
+      const rows = BM[s % 5], a = [], w = rows[0].length;
+      rows.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (row[x] === '#') a.push({ gx: x - (w - 1) / 2, gy: y }); });
+      return { cells: a };
   } }
 ];
 
@@ -530,7 +588,8 @@ function placeEnemies() {
 function announce() {
   const nueva = G.level > 1 && (G.level - 1) % 5 === 0;
   const rule = { meteor: 'LLUVIA DE METEORITOS', split: 'SE DIVIDEN AL MORIR', dark: 'APAGÓN' }[G.mod];
-  G.banner = { text: G.boss ? '¡JEFE!' : 'NIVEL ' + G.level, sub: G.boss ? G.shape.replace('JEFE: ', '') : rule ? (nueva ? G.shape + ' – ' : '') + rule : nueva ? '¡NUEVA FORMACIÓN: ' + G.shape + '!' : G.shape, t: 2.4 };
+  const world = (G.level - 1) % 5 === 0 ? 'MUNDO ' + (worldIdx() + 1) + ': ' + WORLDS[worldIdx() % 7] : '';
+  G.banner = { sub2: world, text: G.boss ? '¡JEFE!' : 'NIVEL ' + G.level, sub: G.boss ? G.shape.replace('JEFE: ', '') : rule ? (nueva ? G.shape + ' – ' : '') + rule : nueva ? '¡NUEVA FORMACIÓN: ' + G.shape + '!' : G.shape, t: world ? 3.2 : 2.4 };
 }
 
 /* ============ JUGADORES, TURNOS Y ESTADÍSTICAS ============ */
@@ -605,14 +664,25 @@ function showTurn(info) {
 function startGame() {
   PL.list = [];
   for (let i = 0; i < PL.n; i++) { const nm = PL.names[i] || ('Jugador ' + (i + 1)), dd = loadDb()[nm.toLowerCase()]; PL.list.push({ name: nm, alive: true, score: 0, level: 1, continues: 0, maxLevel: 1, snap: null, st: newStats(), missions: newMissions(), rec: dd && dd.rec ? JSON.parse(JSON.stringify(dd.rec)) : {} }); }
-  PL.cur = 0; PL.saved = false;
+  PL.cur = 0; PL.saved = false; PL.diff = OPT.diff;
   freshWorld();
   if (PL.n === 2) showTurn('¡Empieza la partida!'); else begin();
 }
 
-/* estadísticas acumuladas por nombre (se guardan en el dispositivo) */
-function loadDb() { try { return JSON.parse(localStorage.getItem('marcianitos_stats') || '{}') || {}; } catch (e) { return {}; } }
-const newDbEntry = name => ({ name, games: 0, best: 0, bestLevel: 0, wins: 0, kills: 0, shots: 0, hits: 0, qok: 0, qtot: 0, time: 0, cat: {}, rec: {} });
+/* estadísticas acumuladas por nombre y dificultad (se guardan en el dispositivo) */
+const DIFFS = [['easy', '😌 Fácil'], ['normal', '🙂 Normal'], ['hard', '😈 Difícil']];
+const DIFF_NAME = { easy: 'Fácil', normal: 'Normal', hard: 'Difícil' };
+const newAgg = () => ({ games: 0, best: 0, bestLevel: 0, wins: 0, kills: 0, shots: 0, hits: 0, qok: 0, qtot: 0, time: 0, cat: {} });
+const newDbEntry = name => ({ name, rec: {}, d: {} });
+function loadDb() {
+  let db = {}; try { db = JSON.parse(localStorage.getItem('marcianitos_stats') || '{}') || {}; } catch (e) {}
+  for (const k of Object.keys(db)) {                 /* datos de antes de existir la dificultad → Normal */
+    const e = db[k]; if (e.d) continue;
+    const a = newAgg(); for (const f of Object.keys(a)) if (e[f] !== undefined) { a[f] = e[f]; delete e[f]; }
+    e.d = a.games ? { normal: a } : {};
+  }
+  return db;
+}
 function recordAnswer(cat, ok) {                 /* últimos 8 resultados por categoría y nombre */
   const p = cp(); if (!p) return;
   p.rec = p.rec || {}; const r = p.rec[cat] || (p.rec[cat] = []); r.push(ok ? 1 : 0); while (r.length > 8) r.shift();
@@ -622,31 +692,43 @@ function recordAnswer(cat, ok) {                 /* últimos 8 resultados por ca
 function saveStats(complete) {
   if (PL.saved || !PL.list.length) return; PL.saved = true;
   savePlayer();
+  const diff = PL.diff || OPT.diff;
   const db = loadDb(), scores = PL.list.map(p => p.score), top = Math.max.apply(null, scores);
   const unique = scores.filter(x => x === top).length === 1;
   PL.list.forEach(p => {
-    const k = p.name.toLowerCase(), d = db[k] || (db[k] = newDbEntry(p.name));
+    const k = p.name.toLowerCase(), e = db[k] || (db[k] = newDbEntry(p.name));
+    e.d = e.d || {}; const d = e.d[diff] || (e.d[diff] = newAgg());
     const st = p.st, sum = o => Object.values(o).reduce((a, b) => a + b, 0), ok = sum(st.ok), bad = sum(st.bad);
-    d.cat = d.cat || {}; for (const k of new Set(Object.keys(st.ok).concat(Object.keys(st.bad)))) { const c = d.cat[k] || (d.cat[k] = [0, 0]); c[0] += st.ok[k] || 0; c[1] += (st.ok[k] || 0) + (st.bad[k] || 0); }
-    d.name = p.name; d.av = PL.prof[PL.list.indexOf(p)].av; d.games++; d.best = Math.max(d.best, p.score); d.bestLevel = Math.max(d.bestLevel, p.maxLevel);
+    d.cat = d.cat || {}; for (const c of new Set(Object.keys(st.ok).concat(Object.keys(st.bad)))) { const x = d.cat[c] || (d.cat[c] = [0, 0]); x[0] += st.ok[c] || 0; x[1] += (st.ok[c] || 0) + (st.bad[c] || 0); }
+    e.name = p.name; e.av = PL.prof[PL.list.indexOf(p)].av; d.games++; d.best = Math.max(d.best, p.score); d.bestLevel = Math.max(d.bestLevel, p.maxLevel);
     d.kills += st.kills; d.shots += st.shots; d.hits += st.hits; d.qok += ok; d.qtot += ok + bad; d.time += st.time;
     if (complete && PL.list.length === 2 && unique && p.score === top) d.wins++;
   });
   try { localStorage.setItem('marcianitos_stats', JSON.stringify(db)); } catch (e) {}
 }
-function openStats() {
-  G.state = 'setup';
-  const box = $('statsList'); box.innerHTML = '';
-  const arr = Object.values(loadDb()).filter(d => d.games > 0).sort((a, b) => b.best - a.best);
-  if (!arr.length) { const d = document.createElement('div'); d.className = 'sub'; d.textContent = 'Todavía no hay partidas. ¡Juega la primera!'; box.appendChild(d); }
-  arr.slice(0, 8).forEach((d, i) => {
+let STAT_DIFF = 'normal';
+function openStats(diff) {
+  G.state = 'setup'; STAT_DIFF = diff || OPT.diff;
+  const tabs = $('statsTabs'); tabs.innerHTML = '';
+  DIFFS.forEach(([k, label]) => {
+    const b = document.createElement('button'); b.className = 'chip' + (k === STAT_DIFF ? ' on' : ''); b.textContent = label;
+    b.addEventListener('click', () => { audio(); openStats(k); }); tabs.appendChild(b);
+  });
+  const box = $('statsList'); box.innerHTML = ''; box.scrollTop = 0;
+  const arr = Object.values(loadDb()).map(e => ({ e, d: e.d && e.d[STAT_DIFF] })).filter(x => x.d && x.d.games > 0).sort((a, b) => b.d.best - a.d.best);
+  if (!arr.length) { const m = document.createElement('div'); m.className = 'sub'; m.textContent = 'Todavía no hay partidas en ' + DIFF_NAME[STAT_DIFF] + '. ¡Juega la primera!'; box.appendChild(m); }
+  arr.slice(0, 8).forEach(({ e, d }, i) => {
     const c = document.createElement('div'); c.className = 'stcard';
-    const b = document.createElement('b'); b.textContent = (i === 0 ? '🏆 ' : (i + 1) + '. ') + AVATARS[d.av || 0] + ' ' + d.name + ' — mejor ' + d.best; c.appendChild(b);
-    const kv = (arr, cls) => { const r = document.createElement('div'); r.className = 'kvs' + (cls ? ' ' + cls : ''); arr.forEach(([l, v]) => { const sp = document.createElement('span'), i = document.createElement('i'), bb = document.createElement('b'); i.textContent = l + ' '; bb.textContent = v; sp.appendChild(i); sp.appendChild(bb); r.appendChild(sp); }); c.appendChild(r); };
+    const head = document.createElement('div'); head.className = 'sthead';
+    const nm = document.createElement('b'); nm.textContent = (i === 0 ? '🏆 ' : (i + 1) + '. ') + AVATARS[e.av || 0] + ' ' + e.name; head.appendChild(nm);
+    const bs = document.createElement('span'); bs.className = 'stbest'; bs.textContent = d.best; const bl = document.createElement('i'); bl.textContent = ' mejor'; bs.appendChild(bl); head.appendChild(bs);
+    c.appendChild(head);
+    const kv = arr2 => { const r = document.createElement('div'); r.className = 'kvs'; arr2.forEach(([l, v]) => { const sp = document.createElement('span'), li = document.createElement('i'), bb = document.createElement('b'); li.textContent = l + ' '; bb.textContent = v; sp.appendChild(li); sp.appendChild(bb); r.appendChild(sp); }); c.appendChild(r); };
     const g1 = [[d.games === 1 ? 'Partida' : 'Partidas', d.games], ['Nivel máx.', d.bestLevel]]; if (d.wins) g1.push([d.wins === 1 ? 'Victoria' : 'Victorias', d.wins]);
     kv(g1);
-    kv([['Marcianitos', d.kills], ['Precisión', pct(d.hits, d.shots)], ['Preguntas', d.qtot ? pct(d.qok, d.qtot) + ' (' + d.qok + '/' + d.qtot + ')' : '–'], ['Tiempo', fmtT(d.time)]]);
-    if (d.cat && Object.keys(d.cat).length) kv(CAT_DEF.filter(x => d.cat[x[0]]).map(x => [x[1].split(' ').slice(1).join(' '), d.cat[x[0]][0] + '/' + d.cat[x[0]][1]]));
+    kv([['Marcianitos', d.kills], ['Precisión', pct(d.hits, d.shots)], ['Tiempo', fmtT(d.time)]]);
+    kv([['Preguntas acertadas', d.qtot ? pct(d.qok, d.qtot) + ' (' + d.qok + '/' + d.qtot + ')' : '–']]);
+    if (d.cat && Object.keys(d.cat).length) kv(CAT_DEF.filter(x => d.cat[x[0]] && d.cat[x[0]][1]).map(x => [x[1].split(' ').slice(1).join(' '), pct(d.cat[x[0]][0], d.cat[x[0]][1])]));
     box.appendChild(c);
   });
   setScreen('stats');
@@ -1560,13 +1642,13 @@ function gameOver() {
   G.state = 'over'; setHud(false);
   const best = Math.max.apply(null, PL.list.map(p => p.score));
   const nuevo = best > G.record;
-  if (nuevo) { G.record = best; try { localStorage.setItem('marcianitos_record', String(G.record)); } catch (e) {} }
+  if (nuevo) { G.record = best; RECS[PL.diff || OPT.diff] = best; saveRecs(); }
   saveStats(true);
   const two = PL.list.length === 2, a = PL.list[0], b = PL.list[1];
   $('overTitle').textContent = !two ? 'GAME OVER' : (a.score === b.score ? '🤝 EMPATE' : '🏆 GANA ' + (a.score > b.score ? a : b).name.toUpperCase());
   $('overWhy').textContent = G.failQ ? (two ? cp().name + ' falló: ' : 'Fallaste: ') + G.failQ : '';
   renderTable($('overTable'));
-  $('overRec').textContent = nuevo ? '🏆 ¡NUEVO RÉCORD!' : 'Récord: ' + G.record;
+  $('overRec').textContent = nuevo ? '🏆 ¡NUEVO RÉCORD EN ' + DIFF_NAME[PL.diff || OPT.diff].toUpperCase() + '!' : 'Récord ' + DIFF_NAME[PL.diff || OPT.diff] + ': ' + G.record;
   setScreen('over');
 }
 
@@ -1578,7 +1660,7 @@ function setHud(on) { $('hud').classList.toggle('show', !!on); }
 function toMenu() {
   if (PL.list.length && !PL.saved) saveStats(false);          /* salir a medias también cuenta en las estadísticas */
   G.state = 'menu'; setHud(false); setScreen('menu');
-  $('menuRec').textContent = G.record ? '🏆 Récord: ' + G.record : '';
+  syncRecord(); $('menuRec').textContent = menuRecText();
 }
 function togglePause() {
   if (G.state === 'play') { G.state = 'pause'; if (cp()) missionsHtml(cp(), $('pauseMis')); setScreen('pause'); }
@@ -1666,7 +1748,7 @@ function paintSettings() {
   $('diffInfo').textContent = DIFF_INFO[OPT.diff];
   $('chipMusic').classList.toggle('on', OPT.music); $('chipVib').classList.toggle('on', OPT.vib);
 }
-document.querySelectorAll('#setDiff .chip').forEach(b => b.addEventListener('click', () => { OPT.diff = b.dataset.d; applyDiff(); saveOpts(); paintSettings(); }));
+document.querySelectorAll('#setDiff .chip').forEach(b => b.addEventListener('click', () => { OPT.diff = b.dataset.d; applyDiff(); syncRecord(); saveOpts(); paintSettings(); }));
 $('chipMusic').addEventListener('click', () => { OPT.music = !OPT.music; saveOpts(); paintSettings(); if (typeof musicSync === 'function') musicSync(); });
 $('chipVib').addEventListener('click', () => { OPT.vib = !OPT.vib; saveOpts(); paintSettings(); vibrate(40); });
 $('btnSetOpen').addEventListener('click', () => { audio(); openSettings(); });
@@ -1956,6 +2038,74 @@ function drawUfo(u) {
   for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.arc(x + i * 10, y + 3, 2, 0, 6.283); ctx.fill(); }
 }
 
+/* ============ MUNDOS: cada bloque de 5 niveles tiene su fondo ============ */
+const WORLDS = ['EL PLANETA ANILLADO', 'EL CINTURÓN DE ASTEROIDES', 'LA NEBULOSA', 'LA ESTACIÓN ESPACIAL', 'EL SOL GIGANTE', 'LA LUNA DE CRÁTERES', 'EL AGUJERO NEGRO'];
+const worldIdx = () => Math.floor((G.level - 1) / 5);
+const ROCKS = (() => {
+  let sd = 7; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, a = [];
+  for (let i = 0; i < 14; i++) { const pts = []; for (let k = 0; k < 7; k++) pts.push(.7 + r() * .5); a.push({ x: r() * W, y0: r() * (H + 80), r: 8 + r() * 22, vy: 6 + r() * 14, rot: r() * 6.28, vr: (r() - .5) * .8, pts }); }
+  return a;
+})();
+let scnKey = '', scnCv = null;
+function scnLayer(kind, pi) {
+  const key = kind + '_' + pi; if (key === scnKey && scnCv) return scnCv;
+  const cv2 = document.createElement('canvas'); cv2.width = W * 2; cv2.height = H * 2;
+  const c = cv2.getContext('2d'); c.scale(2, 2);
+  const g = PALETTES[pi].glow, g2 = PALETTES[(pi + 2) % PALETTES.length].glow;
+  const rg = (x, y, r0, r1, a0, col) => { const q = c.createRadialGradient(x, y, r0, x, y, r1); q.addColorStop(0, 'rgba(' + col + ',' + a0 + ')'); q.addColorStop(1, 'rgba(' + col + ',0)'); return q; };
+  const circle = (x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, 6.2832); };
+  if (kind === 0) {                                   /* planeta con anillos */
+    const ring = (a0, a1, rad, lw, al) => { c.save(); c.translate(86, 178); c.rotate(-.38); c.scale(1, .3); c.lineWidth = lw; c.strokeStyle = 'rgba(' + g + ',' + al + ')'; c.beginPath(); c.arc(0, 0, rad, a0, a1); c.stroke(); c.restore(); };
+    ring(Math.PI, 2 * Math.PI, 112, 16, .22); ring(Math.PI, 2 * Math.PI, 134, 7, .15);
+    c.fillStyle = rg(68, 154, 4, 72, .6, g); circle(86, 178, 62); c.fill();
+    c.fillStyle = 'rgba(2,3,14,.25)'; c.save(); circle(86, 178, 62); c.clip(); c.beginPath(); c.arc(130, 215, 70, 0, 6.2832); c.fill(); c.restore();
+    ring(0, Math.PI, 112, 16, .34); ring(0, Math.PI, 134, 7, .22);
+  } else if (kind === 1) {                            /* banda de polvo */
+    const lg = c.createLinearGradient(0, 40, W, 380); lg.addColorStop(0, 'rgba(' + g + ',0)'); lg.addColorStop(.5, 'rgba(' + g + ',.15)'); lg.addColorStop(1, 'rgba(' + g + ',0)'); c.fillStyle = lg; c.fillRect(0, 0, W, H);
+  } else if (kind === 2) {                            /* nebulosa */
+    [[70, 120, 170, g, .32], [290, 210, 190, g2, .28], [180, 340, 210, g, .17], [300, 430, 150, g2, .15], [60, 480, 170, g, .15]].forEach(n => { c.fillStyle = rg(n[0], n[1], 0, n[2], n[4], n[3]); c.fillRect(0, 0, W, H); });
+  } else if (kind === 3) {                            /* estación espacial lejana */
+    c.save(); c.translate(262, 196); c.rotate(.25); c.strokeStyle = 'rgba(' + g + ',.42)'; c.fillStyle = 'rgba(2,4,14,.6)'; c.lineWidth = 2;
+    c.beginPath(); for (let k = 0; k < 6; k++) { const an = k * Math.PI / 3; c.lineTo(34 * Math.cos(an), 34 * Math.sin(an)); } c.closePath(); c.fill(); c.stroke();
+    circle(0, 0, 11); c.fill(); c.stroke();
+    for (let k = 0; k < 6; k += 2) { const an = k * Math.PI / 3; c.beginPath(); c.moveTo(11 * Math.cos(an), 11 * Math.sin(an)); c.lineTo(34 * Math.cos(an), 34 * Math.sin(an)); c.stroke(); }
+    [-1, 1].forEach(sg => { c.fillRect(sg > 0 ? 40 : -76, -8, 36, 16); c.strokeRect(sg > 0 ? 40 : -76, -8, 36, 16); for (let x = 1; x < 3; x++) { c.beginPath(); c.moveTo((sg > 0 ? 40 : -76) + x * 12, -8); c.lineTo((sg > 0 ? 40 : -76) + x * 12, 8); c.stroke(); } c.beginPath(); c.moveTo(sg * 34, 0); c.lineTo(sg * 40, 0); c.stroke(); });
+    c.restore();
+  } else if (kind === 4) {                            /* sol gigante arriba */
+    c.fillStyle = rg(W / 2, -40, 10, 330, .28, '255,175,70'); c.fillRect(0, 0, W, 380);
+    c.fillStyle = 'rgba(255,215,130,.17)'; circle(W / 2, -40, 128); c.fill();
+    c.fillStyle = rg(W / 2, -40, 0, 128, .16, '255,245,200'); circle(W / 2, -40, 128); c.fill();
+  } else if (kind === 5) {                            /* luna con cráteres */
+    c.fillStyle = rg(250, 172, 4, 62, .36, '225,230,255'); circle(272, 196, 58); c.fill();
+    [[255, 180, 12], [288, 218, 8], [240, 218, 9], [292, 172, 6], [266, 150, 5], [276, 198, 5]].forEach(k => { c.fillStyle = 'rgba(0,0,12,.2)'; circle(k[0], k[1], k[2]); c.fill(); c.strokeStyle = 'rgba(255,255,255,.1)'; c.lineWidth = 1; c.stroke(); });
+  } else if (kind === 6) {                            /* agujero negro */
+    c.fillStyle = rg(180, 210, 10, 160, .3, g); c.fillRect(0, 0, W, H);
+    const disk = (a0, a1, al) => { c.save(); c.translate(180, 210); c.rotate(-.18); c.scale(1, .26); c.lineWidth = 15; c.strokeStyle = 'rgba(255,170,90,' + al + ')'; c.beginPath(); c.arc(0, 0, 96, a0, a1); c.stroke(); c.restore(); };
+    disk(Math.PI, 2 * Math.PI, .28);
+    c.fillStyle = '#000'; circle(180, 210, 34); c.fill(); c.strokeStyle = 'rgba(255,220,180,.5)'; c.lineWidth = 2; c.stroke();
+    disk(0, Math.PI, .42);
+  }
+  scnKey = key; scnCv = cv2; return cv2;
+}
+function drawScenery() {
+  const kind = worldIdx() % 7, pi = G.pal % PALETTES.length, t = G.t;
+  ctx.globalAlpha = .9; ctx.drawImage(scnLayer(kind, pi), 0, 0, W, H); ctx.globalAlpha = 1;
+  if (kind === 1) {
+    ctx.fillStyle = 'rgba(150,130,112,.2)'; ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 1;
+    for (const k of ROCKS) {
+      const y = (k.y0 + t * k.vy) % (H + 80) - 40, an = k.rot + t * k.vr;
+      ctx.beginPath(); k.pts.forEach((p, i) => { const a = an + i * 6.2832 / k.pts.length; const px = k.x + Math.cos(a) * k.r * p, py = y + Math.sin(a) * k.r * p; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+  } else if (kind === 3) {
+    for (let k = 0; k < 6; k += 2) { if (Math.sin(t * 3 + k * 2) < .3) continue; const an = k * Math.PI / 3 + .25; ctx.fillStyle = 'rgba(255,110,110,.9)'; ctx.beginPath(); ctx.arc(262 + 34 * Math.cos(an), 196 + 34 * Math.sin(an), 2.2, 0, 6.2832); ctx.fill(); }
+  } else if (kind === 4) {
+    const q = ctx.createRadialGradient(W / 2, -40, 120, W / 2, -40, 250 + 25 * Math.sin(t * 1.2)); q.addColorStop(0, 'rgba(255,200,100,.12)'); q.addColorStop(1, 'rgba(255,200,100,0)'); ctx.fillStyle = q; ctx.fillRect(0, 0, W, 330);
+  } else if (kind === 6) {
+    ctx.save(); ctx.translate(180, 210); ctx.rotate(-.18); ctx.scale(1, .26); ctx.setLineDash([16, 52]); ctx.lineDashOffset = -t * 70; ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(255,230,180,.6)'; ctx.beginPath(); ctx.arc(0, 0, 96, 0, 6.2832); ctx.stroke(); ctx.restore();
+  }
+}
+
 function draw() {
   ctx.save();
   const pal = PALETTES[G.pal] || PALETTES[0];
@@ -1965,6 +2115,7 @@ function draw() {
   const ng = ctx.createRadialGradient(W * .85, 40, 10, W * .85, 40, 230);
   ng.addColorStop(0, 'rgba(' + pal.glow + ',.22)'); ng.addColorStop(1, 'rgba(' + pal.glow + ',0)');
   ctx.fillStyle = ng; ctx.fillRect(0, 0, W, 300);
+  drawScenery();
   /* estrellas */
   ctx.fillStyle = '#fff';
   for (const st of stars) { ctx.globalAlpha = st.r > 1 ? .9 : .5; ctx.fillRect(st.x, st.y, st.r, st.r); }
@@ -2061,6 +2212,7 @@ function draw() {
       ctx.fillStyle = '#fff'; ctx.shadowColor = '#7dffb0'; ctx.shadowBlur = 14; ctx.font = '900 30px system-ui,sans-serif';
       ctx.fillText(G.banner.text, W / 2, H * .46);
       if (G.banner.sub) { ctx.shadowBlur = 8; ctx.shadowColor = '#ffd166'; ctx.fillStyle = '#ffd166'; ctx.font = 'bold 15px system-ui,sans-serif'; ctx.fillText(G.banner.sub, W / 2, H * .46 + 30); }
+      if (G.banner.sub2) { ctx.shadowBlur = 6; ctx.shadowColor = '#7dffb0'; ctx.fillStyle = '#7dffb0'; ctx.font = 'bold 12px system-ui,sans-serif'; ctx.fillText(G.banner.sub2, W / 2, H * .46 + 54); }
       ctx.shadowBlur = 0; ctx.globalAlpha = 1;
     }
   }
