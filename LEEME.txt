@@ -80,3 +80,20 @@ VERSION 5 - PREGUNTAS DE CAPITALES Y AUTONOMIAS
   Autonomias: capital de una autonomia, de que autonomia es una capital
   y en que autonomia esta una ciudad.
 - Datos en index.html: CAPS (paises|capital), AUTO y CIUDADES.
+
+----------------------------------------------------------------
+VERSION 6 - 1 O 2 JUGADORES, NOMBRES, TURNOS Y ESTADISTICAS
+----------------------------------------------------------------
+- JUGAR -> "Cuantos jugadores?" (1 o 2) -> nombres (se recuerdan).
+- DOS JUGADORES, POR TURNOS: cada uno tiene su propia partida (nivel,
+  puntos, marcianitos). Cuando te alcanzan contestas las 3 preguntas:
+    * Si aciertas, tu partida se guarda y pasa el turno al otro
+      (pantalla "TURNO DE ..." para pasar el movil).
+    * Si fallas, quedas eliminado y sigue el otro hasta que le alcancen
+      y falle. Si el otro ya esta eliminado, sigues solo.
+  Gana quien tenga mas puntos al acabar (o empate).
+- Al terminar: tabla de estadisticas (puntos, nivel, marcianitos,
+  precision, veces alcanzado, aciertos por tipo de pregunta, objetos, tiempo).
+- Menu -> ESTADISTICAS: ranking acumulado por nombre (mejor puntuacion,
+  partidas, victorias, marcianitos, precision, % de aciertos, tiempo).
+  Se guarda en el dispositivo (localStorage). Salir a medias cuenta como partida.
