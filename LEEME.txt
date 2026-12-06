@@ -58,3 +58,13 @@ AJUSTES (en index.html, arriba del script):
   CONFIG.DROP_ESPERA              segundos minimos entre objetos
   DIF.fire/aim/bspeed/burst/dive/espeed  multiplicadores de dificultad
   (1 = mas dificil, valores menores = mas facil)
+
+----------------------------------------------------------------
+VERSION 4 - MOVIMIENTO LIBRE
+----------------------------------------------------------------
+- La nave se mueve por toda la pantalla (arriba, abajo y lados):
+  arrastra el dedo en cualquier direccion o usa flechas / WASD.
+- La linea de derrota (marcianitos que llegan abajo) sigue fija en la
+  posicion inicial de la nave. Tocar un marciano con la nave sigue
+  destruyendola (salvo escudo).
+- Limites verticales en index.html: SHIP_YMIN y SHIP_YMAX.

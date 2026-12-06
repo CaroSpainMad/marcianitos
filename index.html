@@ -77,7 +77,7 @@ h2{margin:0;font-size:1.7em;letter-spacing:.05em;font-weight:900;color:#ff6b6b;t
     <div class="sub">Destruye la invasión. Si te alcanzan, resuelve <b>3 cálculos</b> para seguir jugando.</div>
     <button class="btn" id="btnPlay">JUGAR</button>
     <div class="rec" id="menuRec"></div>
-    <div class="small">📱 Arrastra el dedo para mover la nave. Dispara sola.<br>⌨️ Flechas o A/D para mover · P pausa<br>Recoge lo que cae: <b style="color:#ffd166">×3</b> láser triple · <b style="color:#7fe3ff">escudo</b> inmune 5 s</div>
+    <div class="small">📱 Arrastra el dedo por toda la pantalla para mover la nave. Dispara sola.<br>⌨️ Flechas o WASD para mover · P pausa<br>Recoge lo que cae: <b style="color:#ffd166">×3</b> láser triple · <b style="color:#7fe3ff">escudo</b> inmune 5 s</div>
     <button class="btn sec" id="btnInstall" style="display:none">📲 INSTALAR APP</button>
     <div class="small" id="iosHint" style="display:none">Para instalar: botón Compartir ⬆️ → «Añadir a pantalla de inicio»</div>
   </div>
@@ -198,6 +198,7 @@ const SFX = {
 function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
 
 /* ============ ESTADO ============ */
+const SHIP_Y0 = H - 80, SHIP_YMIN = 72, SHIP_YMAX = H - 58;
 const FORM_Y = 78, DESC = 10, DESC_CD = 1.0, SC = .68, INTRO = 1.7;
 const COLORS = ['#4cff8f', '#ff5fd2', '#ffb347'];
 const PALETTES = [
@@ -340,7 +341,7 @@ function announce() {
 
 function startGame() {
   G.score = 0; G.level = 1; G.continues = 0; G.failQ = '';
-  const s = G.ship; s.x = W / 2; s.inv = 1.5; s.triple = 0; s.shield = 0; s.cool = .3; s.flash = 0;
+  const s = G.ship; s.x = W / 2; s.y = SHIP_Y0; s.inv = 1.5; s.triple = 0; s.shield = 0; s.cool = .3; s.flash = 0;
   G.bullets = []; G.eb = []; G.parts = []; G.pows = []; G.texts = []; G.rings = []; G.ufo = null; G.ufoT = rnd(18, 28); G.dropCd = 8;
   newWave(); announce();
   setScreen(null); setHud(true);
@@ -481,14 +482,16 @@ function updateEnemies(dt) {
   if (G.fireT <= 0) { G.fireT = rnd(.35, .95) * Math.max(.25, 1.25 - G.level * .045) / DIF.fire; enemyShoot(); }
   let maxY = -1e9;
   for (const e of G.en) if (!e.dive && e.y > maxY) maxY = e.y;
-  if (maxY + 10 >= G.ship.y - 16) killPlayer();
+  if (maxY + 10 >= SHIP_Y0 - 16) killPlayer();
 }
 
 function updatePlay(dt) {
   const s = G.ship;
   if (keys.ArrowLeft || keys.KeyA) s.x -= 340 * dt;
   if (keys.ArrowRight || keys.KeyD) s.x += 340 * dt;
-  s.x = clamp(s.x, 20, W - 20);
+  if (keys.ArrowUp || keys.KeyW) s.y -= 340 * dt;
+  if (keys.ArrowDown || keys.KeyS) s.y += 340 * dt;
+  s.x = clamp(s.x, 20, W - 20); s.y = clamp(s.y, SHIP_YMIN, SHIP_YMAX);
   if (s.inv > 0) s.inv -= dt;
   if (s.flash > 0) s.flash -= dt;
   if (s.triple > 0) {
@@ -661,12 +664,12 @@ function submitAns() {
 function revive() {
   G.continues++;
   setScreen(null); setHud(true);
-  const s = G.ship; s.inv = CONFIG.INVULNERABLE; s.triple = 0; s.shield = 0; s.cool = .4; s.x = clamp(s.x, 30, W - 30);
+  const s = G.ship; s.inv = CONFIG.INVULNERABLE; s.triple = 0; s.shield = 0; s.cool = .4; s.x = clamp(s.x, 30, W - 30); s.y = clamp(s.y, SHIP_YMIN, SHIP_YMAX);
   G.eb = []; G.bullets = [];
   for (const e of G.en) if (e.dive) { e.dive = null; e.reT = G.t + .7; }
   /* empujar la formación hacia arriba para no morir al instante */
   let maxY = -1e9; for (const e of G.en) if (e.y > maxY) maxY = e.y;
-  const target = s.y - 190;
+  const target = SHIP_Y0 - 190;
   const push = Math.max(70, maxY - target);
   G.form.y = Math.max(FORM_Y, G.form.y - push); placeEnemies();
   G.banner = { text: '¡SIGUE LA BATALLA!', t: 1.6 };
@@ -719,10 +722,11 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && G.s
 
 let drag = null;
 const toX = e => (e.clientX - cv.getBoundingClientRect().left) / scale;
-cv.addEventListener('pointerdown', e => { audio(); drag = { px: toX(e), sx: G.ship.x }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
+const toY = e => (e.clientY - cv.getBoundingClientRect().top) / scale;
+cv.addEventListener('pointerdown', e => { audio(); drag = { px: toX(e), py: toY(e), sx: G.ship.x, sy: G.ship.y }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
 cv.addEventListener('pointermove', e => {
   if (!drag || (G.state !== 'play' && G.state !== 'dying')) return;
-  if (G.state === 'play') G.ship.x = clamp(drag.sx + (toX(e) - drag.px), 20, W - 20);
+  if (G.state === 'play') { G.ship.x = clamp(drag.sx + (toX(e) - drag.px), 20, W - 20); G.ship.y = clamp(drag.sy + (toY(e) - drag.py), SHIP_YMIN, SHIP_YMAX); }
 });
 const endDrag = () => { drag = null; };
 cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
