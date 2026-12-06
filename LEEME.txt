@@ -97,3 +97,39 @@ VERSION 6 - 1 O 2 JUGADORES, NOMBRES, TURNOS Y ESTADISTICAS
 - Menu -> ESTADISTICAS: ranking acumulado por nombre (mejor puntuacion,
   partidas, victorias, marcianitos, precision, % de aciertos, tiempo).
   Se guarda en el dispositivo (localStorage). Salir a medias cuenta como partida.
+
+----------------------------------------------------------------
+VERSION 7 - JEFES, CORAZONES, OBJETOS, LOGROS, MUSICA Y MAS
+----------------------------------------------------------------
+- CORAZONES: ya no mueres de un golpe. Empiezas con 3 (Facil), 2 (Normal)
+  o 1 (Dificil). Un golpe quita un corazon y te da 2 s de invulnerabilidad.
+  Sin corazones -> las 3 preguntas. Si aciertas, vuelves con corazones.
+  Que los marcianitos lleguen abajo sigue siendo muerte directa.
+- DIFICULTAD (Ajustes): Facil / Normal / Dificil. Se guarda.
+- OBJETOS (caen de los marcianitos y de los OVNIS):
+    x3 laser, escudo y bomba (se GUARDAN: toca la pantalla sin arrastrar,
+    o Espacio / E / Enter, para usarlos), corazon (+1 vida),
+    reloj (tiempo lento) e iman (atrae los objetos).
+- COMBO: matar seguido sube el multiplicador hasta x5 (ventana de 1,8 s).
+- JEFES cada 5 niveles (4 variantes, 3 fases, barra de vida).
+- REGLAS ESPECIALES por nivel: lluvia de meteoritos, marcianitos que se
+  dividen al morir y niveles a oscuras con relampagos.
+- PREGUNTAS NUEVAS: tablas de multiplicar, banderas, ciencia, idiomas
+  (se eligen en Ajustes). Dificultad ADAPTATIVA: sube o baja segun tus
+  ultimos 8 resultados por categoria y nombre. Banderas se oculta solo
+  si el dispositivo no dibuja emojis de bandera (p.ej. Windows).
+- PERFIL: color de nave y avatar por jugador (se recuerdan por nombre).
+- LOGROS (22) y MISIONES (3 aleatorias por jugador y partida).
+  Estadisticas ampliadas: combo maximo, jefes, misiones, golpes/muertes.
+- MUSICA sintetizada por bloques de niveles (y tema de jefe) + vibracion;
+  ambas se pueden quitar en Ajustes.
+- TUTORIAL la primera vez (se vuelve a ver en Ayuda).
+
+Donde ajustar (index.html):
+  PRESETS / DIF   dificultad por modo (disparo, velocidad, corazones, vida del jefe)
+  CONFIG          preguntas por muerte, duraciones, probabilidad de objetos
+  CAT_DEF + datos categorias y bancos de preguntas
+  THEMES          musica
+  ACH / MIS_POOL  logros y misiones
+Cambia el numero de CACHE en sw.js (ahora marcianitos-v8) cada vez que
+publiques una version nueva.
