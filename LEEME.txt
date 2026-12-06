@@ -38,3 +38,23 @@ AJUSTES (al principio del script de index.html, bloque CONFIG)
 
 ACTUALIZAR LA APP YA INSTALADA
   Tras cambiar archivos, sube el numero de version en sw.js (const CACHE = 'marcianitos-v3').
+
+----------------------------------------------------------------
+VERSION 3 - MAS DIFICIL
+----------------------------------------------------------------
+- ESCUDO: un orbe cian que cae de vez en cuando te hace inmune 5 s
+  (absorbe balas y destruye marcianitos al tocarlos). Avisa al agotarse.
+- LASER TRIPLE: mucho mas escaso (maximo un objeto cada 9 s, ~1% de
+  probabilidad por marciano; los jefes y los OVNIS dan objeto seguro).
+- Marcianitos disparan apuntando a la nave y, desde el nivel 6, en abanico.
+- KAMIKAZES desde el nivel 4: un marciano tiembla y se pone rojo 0,6 s
+  y se lanza en picado hacia la nave.
+- Mas resistencia (vidas) de los marcianitos a partir de los niveles 4, 12, 18 y 24.
+- Marcianitos algo mas rapidos segun avanza el nivel.
+
+AJUSTES (en index.html, arriba del script):
+  CONFIG.TRIPLE_SEG / SHIELD_SEG  duracion en segundos
+  CONFIG.DROP_TRIPLE / DROP_SHIELD probabilidad de caida por marciano
+  CONFIG.DROP_ESPERA              segundos minimos entre objetos
+  DIF.fire/aim/bspeed/burst/dive/espeed  multiplicadores de dificultad
+  (1 = mas dificil, valores menores = mas facil)
