@@ -1,6 +1,7 @@
 // Service worker de Marcianitos: funciona sin conexión (cache primero + actualización en segundo plano).
 // Al publicar cambios, sube el número de versión para forzar la actualización.
-const CACHE = 'marcianitos-v11';
+const PREFIJO = 'marcianitos-';
+const CACHE = PREFIJO + 'v12';
 const FILES = [
   './',
   './index.html',
@@ -18,7 +19,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith(PREFIJO) && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
